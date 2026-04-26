@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}DiabetesAI — Diagnosis Diabetes Cerdas{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-wrap {
+        background: var(--navy);
+        border-radius: var(--radius-lg);
+        padding: 64px 56px;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 32px;
+    }
+
+    .hero-wrap::before {
+        content: '';
+        position: absolute;
+        top: -80px; right: -80px;
+        width: 320px; height: 320px;
+        background: radial-gradient(circle, rgba(59,130,246,0.18) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .hero-wrap::after {
+        content: '';
+        position: absolute;
+        bottom: -60px; left: 30%;
+        width: 200px; height: 200px;
+        background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .hero-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(59,130,246,0.15);
+        color: #93c5fd;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 5px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(59,130,246,0.2);
+        margin-bottom: 24px;
+    }
+
+    .hero-title {
+        font-family: 'DM Serif Display', serif;
+        font-size: 3rem;
+        color: #fff;
+        line-height: 1.15;
+        margin-bottom: 20px;
+        letter-spacing: -0.5px;
+    }
+
+    .hero-title em {
+        font-style: italic;
+        color: #93c5fd;
+    }
+
+    .hero-desc {
+        color: rgba(255,255,255,0.6);
+        font-size: 1rem;
+        line-height: 1.7;
+        max-width: 520px;
+        margin-bottom: 36px;
+        font-weight: 300;
+    }
+
+    .hero-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--accent);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        transition: all 0.2s;
+        border: none;
+    }
+
+    .hero-cta:hover {
+        background: #2563eb;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(59,130,246,0.35);
+    }
+
+    .hero-cta-icon {
+        width: 28px; height: 28px;
+        background: rgba(255,255,255,0.15);
+        border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.8rem;
+    }
+
+    .stat-pill {
+        display: inline-flex;
+        flex-direction: column;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 12px;
+        padding: 16px 24px;
+        min-width: 120px;
+    }
+
+    .stat-pill .num {
+        font-family: 'DM Serif Display', serif;
+        font-size: 2rem;
+        color: white;
+        line-height: 1;
+    }
+
+    .stat-pill .label {
+        font-size: 0.72rem;
+        color: rgba(255,255,255,0.45);
+        margin-top: 4px;
+    }
+
+    /* Feature cards */
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 32px;
+    }
+
+    @media (max-width: 768px) {
+        .feature-grid { grid-template-columns: 1fr; }
+        .hero-wrap { padding: 40px 28px; }
+        .hero-title { font-size: 2rem; }
+        .stats-row { flex-direction: column; }
+    }
+
+    .feat-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        transition: all 0.2s;
+    }
+
+    .feat-card:hover {
+        box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+        transform: translateY(-2px);
+    }
+
+    .feat-icon {
+        width: 44px; height: 44px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem;
+        margin-bottom: 18px;
+    }
+
+    .feat-icon.blue { background: #dbeafe; color: #2563eb; }
+    .feat-icon.green { background: #d1fae5; color: #059669; }
+    .feat-icon.amber { background: #fef3c7; color: #d97706; }
+
+    .feat-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .feat-desc {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+        margin: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="hero-wrap">
+    <div class="hero-tag">
+        <i class="fas fa-circle" style="font-size: 0.4rem;"></i>
+        Berbasis Certainty Factor
+    </div>
+    <h1 class="hero-title">
+        Diagnosis Diabetes<br>yang <em>Cepat & Akurat</em>
+    </h1>
+    <p class="hero-desc">
+        Identifikasi jenis diabetes dan komplikasinya berdasarkan gejala yang Anda alami. 
+        Didukung metode AI berbasis pengetahuan pakar medis.
+    </p>
+
+    <div class="d-flex align-items-center gap-3 flex-wrap mb-40">
+        <a href="/diagnosis/start" class="hero-cta">
+            <span class="hero-cta-icon"><i class="fas fa-stethoscope"></i></span>
+            Mulai Diagnosis
+        </a>
+    </div>
+
+    <div class="d-flex gap-3 flex-wrap mt-4" style="margin-top: 40px;">
+        <div class="stat-pill">
+            <span class="num">12</span>
+            <span class="label">Jenis Penyakit</span>
+        </div>
+        <div class="stat-pill">
+            <span class="num">CF</span>
+            <span class="label">Metode AI</span>
+        </div>
+        <div class="stat-pill">
+            <span class="num">3×</span>
+            <span class="label">Langkah Diagnosis</span>
+        </div>
+    </div>
+</div>
+
+<!-- Feature cards -->
+<div class="feature-grid">
+    <div class="feat-card">
+        <div class="feat-icon blue">
+            <i class="fas fa-brain"></i>
+        </div>
+        <div class="feat-title">Berbasis AI Pakar</div>
+        <p class="feat-desc">Menggunakan rule-based expert system dengan metode Certainty Factor yang telah dikalibrasi oleh pakar medis.</p>
+    </div>
+    <div class="feat-card">
+        <div class="feat-icon green">
+            <i class="fas fa-bolt"></i>
+        </div>
+        <div class="feat-title">Hasil Instan</div>
+        <p class="feat-desc">Jawab beberapa pertanyaan singkat dan dapatkan hasil diagnosis beserta tingkat keyakinan secara langsung.</p>
+    </div>
+    <div class="feat-card">
+        <div class="feat-icon amber">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <div class="feat-title">Referensi Awal</div>
+        <p class="feat-desc">Hasil digunakan sebagai panduan awal sebelum konsultasi dengan dokter atau tenaga medis profesional.</p>
+    </div>
+</div>
+
+{% endblock %}

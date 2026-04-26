@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Hasil Diagnosis — DiabetesAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-wrap { animation: slideUp 0.5s ease-out; }
+
+    /* Top result card */
+    .top-result {
+        background: var(--navy);
+        border-radius: var(--radius-lg);
+        padding: 40px 44px;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .top-result::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 240px; height: 240px;
+        background: radial-gradient(circle, rgba(16,185,129,0.2) 0%, transparent 70%);
+        border-radius: 50%;
+    }
+
+    .result-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(16,185,129,0.15);
+        color: #6ee7b7;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 4px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(16,185,129,0.2);
+        margin-bottom: 20px;
+    }
+
+    .result-disease {
+        font-family: 'DM Serif Display', serif;
+        font-size: 2.2rem;
+        color: white;
+        margin-bottom: 16px;
+        letter-spacing: -0.3px;
+        line-height: 1.2;
+    }
+
+    .cf-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: rgba(255,255,255,0.9);
+        padding: 10px 20px;
+        border-radius: 40px;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    .cf-badge .cf-num {
+        font-family: 'DM Serif Display', serif;
+        font-size: 1.4rem;
+        color: #6ee7b7;
+    }
+
+    /* No result state */
+    .no-result {
+        text-align: center;
+        padding: 20px 0;
+    }
+
+    /* All results */
+    .section-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        margin-bottom: 16px;
+    }
+
+    .section-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--navy);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .result-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 0;
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.15s;
+    }
+
+    .result-row:last-child { border-bottom: none; }
+
+    .result-rank {
+        width: 28px; height: 28px;
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .result-rank.first {
+        background: #fef3c7;
+        color: #d97706;
+    }
+
+    .result-info { flex: 1; }
+    .result-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 6px;
+    }
+
+    .pbar-track {
+        height: 6px;
+        background: #e2e8f0;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .pbar-fill {
+        height: 100%;
+        border-radius: 6px;
+        transition: width 0.8s ease;
+    }
+
+    .result-pct {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--navy);
+        min-width: 44px;
+        text-align: right;
+    }
+
+    /* Symptom list */
+    .symptom-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .symptom-tag {
+        background: #f1f5f9;
+        color: var(--text);
+        font-size: 0.78rem;
+        padding: 5px 12px;
+        border-radius: 20px;
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Warning */
+    .warning-card {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: var(--radius-lg);
+        padding: 20px 24px;
+        margin-bottom: 20px;
+    }
+
+    .warning-card .w-title {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #92400e;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .warning-card p {
+        font-size: 0.85rem;
+        color: #78350f;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    /* Action buttons */
+    .action-row {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 28px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center result-wrap">
+    <div class="col-lg-8">
+
+        <!-- Top Result -->
+        <div class="top-result">
+            <div class="result-tag">
+                <i class="fas fa-check-circle"></i> Diagnosis Utama
+            </div>
+            {% if top_diagnosis %}
+            <div class="result-disease">{{ nama_penyakit[top_diagnosis[0]] }}</div>
+            <div class="cf-badge">
+                <i class="fas fa-chart-line" style="opacity:0.6; font-size:0.8rem;"></i>
+                Tingkat Keyakinan
+                <span class="cf-num">{{ (top_diagnosis[1] * 100)|round(1) }}%</span>
+            </div>
+            {% else %}
+            <div class="no-result">
+                <div class="result-disease" style="font-size:1.5rem; color:rgba(255,255,255,0.7);">Tidak Ditemukan Diagnosis</div>
+                <p style="color:rgba(255,255,255,0.45); font-size:0.9rem; margin-top:8px;">Gejala yang dipilih tidak cukup untuk menentukan diagnosis.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if results %}
+        <!-- All Diagnoses -->
+        <div class="section-card">
+            <div class="section-title">
+                <i class="fas fa-list-ul" style="color:var(--accent);"></i>
+                Semua Kemungkinan Diagnosis
+            </div>
+            {% for result in results %}
+            <div class="result-row">
+                <div class="result-rank {% if loop.index == 1 %}first{% endif %}">{{ loop.index }}</div>
+                <div class="result-info">
+                    <div class="result-name">{{ result.nama }}</div>
+                    <div class="pbar-track">
+                        <div class="pbar-fill" style="width: {{ result.percentage }}%; background: {% if loop.index == 1 %}#10b981{% elif result.percentage > 50 %}#3b82f6{% else %}#94a3b8{% endif %};"></div>
+                    </div>
+                </div>
+                <div class="result-pct">{{ result.percentage }}%</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Symptoms -->
+        <div class="section-card">
+            <div class="section-title">
+                <i class="fas fa-clipboard-check" style="color:var(--success);"></i>
+                Gejala Terdeteksi
+                <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">({{ gejala_terpilih|length }} gejala)</span>
+            </div>
+            <div class="symptom-tags">
+                {% for gejala in gejala_terpilih %}
+                <span class="symptom-tag">{{ gejala }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Warning -->
+        <div class="warning-card">
+            <div class="w-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Perhatian Penting
+            </div>
+            <p>
+                Hasil ini <strong>hanya sebagai referensi awal</strong> dan <strong>bukan pengganti diagnosis medis profesional</strong>. 
+                Segera konsultasikan dengan dokter untuk pemeriksaan dan penanganan yang tepat.
+            </p>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-row">
+            <a href="{{ url_for('start_diagnosis') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-redo me-2"></i>Diagnosis Ulang
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                <i class="fas fa-home me-2"></i>Kembali ke Beranda
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

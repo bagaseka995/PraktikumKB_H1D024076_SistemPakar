@@ -1,0 +1,468 @@
+{% extends "base.html" %}
+
+{% block title %}Diagnosis - Sistem Pakar Diabetes{% endblock %}
+
+{% block extra_css %}
+<style>
+    .symptom-card {
+        margin-bottom: 20px;
+    }
+    
+    .symptom-item {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        transition: all 0.3s;
+    }
+    
+    .symptom-item:hover {
+        background: #e9ecef;
+        transform: translateX(5px);
+    }
+    
+    .symptom-label {
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: #333;
+    }
+    
+    .slider-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .slider {
+        flex: 1;
+        height: 8px;
+        border-radius: 5px;
+        outline: none;
+        -webkit-appearance: none;
+        background: #ddd;
+    }
+    
+    .slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .slider::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+    }
+    
+    .slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        cursor: pointer;
+        border: none;
+    }
+    
+    .slider-value {
+        min-width: 50px;
+        font-weight: 600;
+        color: var(--primary-color);
+        text-align: center;
+    }
+    
+    .result-card {
+        background: linear-gradient(135deg, #091445);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-top: 30px;
+        animation: slideIn 0.5s ease-out;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .progress-custom {
+        height: 30px;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.2);
+        overflow: hidden;
+    }
+    
+    .progress-bar-custom {
+        border-radius: 15px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: width 0.6s ease;
+    }
+    
+    .category-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    
+    .category-header:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .category-header h5 {
+        margin: 0;
+        display: flex;
+        align-items: center;
+    }
+    
+    .category-header i {
+        transition: transform 0.3s;
+    }
+    
+    .category-header.collapsed i {
+        transform: rotate(-90deg);
+    }
+    
+    #loadingSpinner {
+        display: none;
+    }
+    
+    .spinner-border {
+        width: 3rem;
+        height: 3rem;
+    }
+    
+    .form-check-input {
+        width: 3em;
+        height: 1.5em;
+        cursor: pointer;
+    }
+    
+    .form-check-label {
+        cursor: pointer;
+        margin-left: 10px;
+    }
+    
+    .form-check {
+        padding: 10px 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    
+    .checkbox-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        justify-content: flex-end;
+    }
+    
+    .checkbox-container .form-check-input {
+        margin: 0;
+    }
+    
+    .checkbox-container .badge {
+        min-width: 60px;
+        padding: 8px 15px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="card-title text-center mb-4">
+                    <i class="fas fa-clipboard-list text-primary"></i> Form Diagnosis
+                </h2>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>Faktor Risiko:</strong> Centang jika sesuai kondisi Anda<br>
+                    <strong>Gejala:</strong> Geser slider (0.0 = tidak ada, 1.0 = sangat parah)
+                </div>
+                
+                <form id="diagnosisForm">
+                    {% for kategori, gejala_ids in kategori_gejala.items() %}
+                    <div class="symptom-card">
+                        <div class="category-header" data-bs-toggle="collapse" data-bs-target="#kategori{{ loop.index }}">
+                            <h5>
+                                <i class="fas fa-chevron-down me-2"></i>{{ kategori }} ({{ gejala_ids|length }} gejala)
+                            </h5>
+                        </div>
+                        
+                        <div id="kategori{{ loop.index }}" class="collapse show">
+                            {% for gid in gejala_ids %}
+                            <div class="symptom-item">
+                                <div class="symptom-label">{{ gejala_list[gid] }}</div>
+                                
+                                {% if gid.startswith('F') %}
+                                    <!-- Checkbox untuk Faktor Risiko -->
+                                    <div class="checkbox-container">
+                                        <span class="badge" id="label_{{ gid }}" style="background-color: #6c757d;">Tidak</span>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input checkbox-factor" 
+                                                   type="checkbox" 
+                                                   name="{{ gid }}" 
+                                                   id="checkbox_{{ gid }}"
+                                                   value="1">
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <!-- Slider untuk Gejala -->
+                                    <div class="slider-container">
+                                        <input type="range" 
+                                               class="slider form-range" 
+                                               name="{{ gid }}" 
+                                               min="0" 
+                                               max="1" 
+                                               step="0.2" 
+                                               value="0"
+                                               id="slider_{{ gid }}">
+                                        <span class="slider-value" id="value_{{ gid }}">0.0</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="text-center mt-4">
+                        <button type="button" class="btn btn-secondary me-2" onclick="resetForm()">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Diagnosa Sekarang
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="loadingSpinner" class="text-center mt-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2"><strong>Memproses diagnosis...</strong></p>
+                </div>
+                
+                <div id="resultContainer"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Update slider values
+    document.querySelectorAll('.slider').forEach(slider => {
+        slider.addEventListener('input', function() {
+            const valueSpan = document.getElementById('value_' + this.name);
+            valueSpan.textContent = parseFloat(this.value).toFixed(1);
+            
+            // Color coding
+            if (this.value >= 0.7) {
+                valueSpan.style.color = '#ef4444';
+            } else if (this.value >= 0.4) {
+                valueSpan.style.color = '#f59e0b';
+            } else if (this.value > 0) {
+                valueSpan.style.color = '#10b981';
+            } else {
+                valueSpan.style.color = '#6b7280';
+            }
+        });
+    });
+    
+    // Update checkbox labels
+    document.querySelectorAll('.checkbox-factor').forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            const label = document.getElementById('label_' + this.name);
+            if (this.checked) {
+                label.textContent = 'Ya';
+                label.style.backgroundColor = '#198754';
+            } else {
+                label.textContent = 'Tidak';
+                label.style.backgroundColor = '#6c757d';
+            }
+        });
+    });
+    
+    // Toggle icon rotation
+    document.querySelectorAll('.category-header').forEach(header => {
+        header.addEventListener('click', function() {
+            this.classList.toggle('collapsed');
+        });
+    });
+    
+    // Form submission
+    document.getElementById('diagnosisForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const symptoms = {};
+        
+        // Get slider values
+        document.querySelectorAll('.slider').forEach(slider => {
+            if (parseFloat(slider.value) > 0) {
+                symptoms[slider.name] = slider.value;
+            }
+        });
+        
+        // Get checkbox values (set to 1.0 if checked)
+        document.querySelectorAll('.checkbox-factor:checked').forEach(checkbox => {
+            symptoms[checkbox.name] = '1.0';
+        });
+        
+        if (Object.keys(symptoms).length === 0) {
+            alert('⚠️ Mohon pilih minimal satu faktor risiko atau gejala!');
+            return;
+        }
+        
+        document.getElementById('loadingSpinner').style.display = 'block';
+        document.getElementById('resultContainer').innerHTML = '';
+        
+        try {
+            const response = await fetch('/api/diagnose', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ symptoms })
+            });
+            
+            const data = await response.json();
+            displayResults(data);
+        } catch (error) {
+            alert('❌ Terjadi kesalahan: ' + error.message);
+        } finally {
+            document.getElementById('loadingSpinner').style.display = 'none';
+        }
+    });
+    
+    function displayResults(data) {
+        const container = document.getElementById('resultContainer');
+        
+        if (!data.top_diagnosis) {
+            container.innerHTML = `
+                <div class="alert alert-warning mt-4">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Tidak ditemukan diagnosis yang sesuai.</strong><br>
+                    Mohon periksa kembali gejala yang dipilih.
+                </div>
+            `;
+            return;
+        }
+        
+        let html = `
+            <div class="result-card">
+                <h3 class="text-center mb-4">
+                    <i class="fas fa-check-circle"></i> Hasil Diagnosis
+                </h3>
+                
+                <div class="alert alert-light">
+                    <h4 class="text-dark mb-3">
+                        <i class="fas fa-award text-warning"></i> Diagnosis Utama:
+                    </h4>
+                    <h2 class="text-primary mb-2">${data.top_diagnosis.nama}</h2>
+                    <div class="d-flex align-items-center">
+                        <div class="progress-custom flex-grow-1 me-3">
+                            <div class="progress-bar-custom bg-success" 
+                                 style="width: ${data.top_diagnosis.percentage}%">
+                                ${data.top_diagnosis.percentage}%
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-dark mt-2 mb-0">
+                        <strong>Tingkat Keyakinan: ${data.top_diagnosis.percentage}%</strong>
+                    </p>
+                </div>
+                
+                <h5 class="mt-4 mb-3">
+                    <i class="fas fa-list-ul"></i> Semua Kemungkinan Diagnosis:
+                </h5>
+        `;
+        
+        data.results.forEach((result, index) => {
+            const color = index === 0 ? 'success' : (result.percentage > 50 ? 'warning' : 'info');
+            html += `
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span><strong>${index + 1}. ${result.nama}</strong></span>
+                        <span><strong>${result.percentage}%</strong></span>
+                    </div>
+                    <div class="progress-custom">
+                        <div class="progress-bar-custom bg-${color}" 
+                             style="width: ${result.percentage}%">
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += `
+                <div class="alert alert-light mt-4">
+                    <h6 class="text-dark mb-3">
+                        <i class="fas fa-clipboard-check"></i> Gejala yang Terdeteksi (${data.gejala_terpilih.length}):
+                    </h6>
+                    <ul class="text-dark mb-0">
+                        ${data.gejala_terpilih.map(g => `<li>${g}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="alert alert-warning mt-3 mb-0">
+                    <small>
+                        <i class="fas fa-exclamation-circle"></i> 
+                        <strong>Disclaimer:</strong> Hasil ini hanya sebagai referensi awal. 
+                        Konsultasikan dengan dokter untuk diagnosis yang akurat.
+                    </small>
+                </div>
+            </div>
+        `;
+        
+        container.innerHTML = html;
+        container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    
+    function resetForm() {
+        if (confirm('Yakin ingin mereset semua input?')) {
+            // Reset sliders
+            document.querySelectorAll('.slider').forEach(slider => {
+                slider.value = 0;
+                const valueSpan = document.getElementById('value_' + slider.name);
+                valueSpan.textContent = '0.0';
+                valueSpan.style.color = '#6b7280';
+            });
+            
+            // Reset checkboxes
+            document.querySelectorAll('.checkbox-factor').forEach(checkbox => {
+                checkbox.checked = false;
+                const label = document.getElementById('label_' + checkbox.name);
+                label.textContent = 'Tidak';
+                label.style.backgroundColor = '#6c757d';
+            });
+            
+            document.getElementById('resultContainer').innerHTML = '';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+</script>
+{% endblock %}

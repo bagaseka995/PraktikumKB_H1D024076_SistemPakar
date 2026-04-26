@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Tentang — DiabetesAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .about-header {
+        margin-bottom: 32px;
+    }
+
+    .about-header h1 {
+        font-family: 'DM Serif Display', serif;
+        font-size: 2rem;
+        color: var(--navy);
+        margin-bottom: 8px;
+        letter-spacing: -0.3px;
+    }
+
+    .about-header p {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    @media (max-width: 600px) { .info-grid { grid-template-columns: 1fr; } }
+
+    .info-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        transition: box-shadow 0.2s;
+    }
+
+    .info-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+
+    .info-icon {
+        width: 38px; height: 38px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.9rem;
+        margin-bottom: 14px;
+    }
+
+    .info-icon.navy { background: #e0e7ff; color: var(--navy); }
+    .info-icon.blue { background: #dbeafe; color: #2563eb; }
+
+    .info-card h4 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 8px;
+    }
+
+    .info-card p {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.65;
+        margin: 0;
+    }
+
+    /* Divider */
+    .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 28px 0;
+    }
+
+    /* Section card */
+    .section-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 28px;
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--navy);
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Disease list */
+    .disease-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    @media (max-width: 600px) { .disease-grid { grid-template-columns: 1fr; } }
+
+    .disease-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        background: var(--surface);
+        border-radius: 10px;
+        border: 1px solid transparent;
+        transition: all 0.15s;
+    }
+
+    .disease-item:hover {
+        border-color: #bfdbfe;
+        background: #f0f7ff;
+    }
+
+    .disease-item i {
+        color: var(--success);
+        font-size: 0.75rem;
+        margin-top: 3px;
+        flex-shrink: 0;
+    }
+
+    .disease-item strong { font-size: 0.85rem; color: var(--text); }
+    .disease-item small { display: block; color: var(--text-muted); font-size: 0.75rem; }
+
+    /* Steps */
+    .step-item {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 20px;
+        align-items: flex-start;
+    }
+
+    .step-num {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        background: var(--navy);
+        color: white;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .step-body h5 {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+
+    .step-body p {
+        font-size: 0.83rem;
+        color: var(--text-muted);
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .cf-list {
+        margin-top: 8px;
+        padding-left: 0;
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .cf-list li {
+        background: #f1f5f9;
+        border-radius: 6px;
+        padding: 3px 10px;
+        font-size: 0.75rem;
+        color: var(--text);
+    }
+
+    .cf-list li strong { color: var(--navy); }
+
+    /* Tech cards */
+    .tech-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+    }
+
+    @media (max-width: 600px) { .tech-grid { grid-template-columns: 1fr; } }
+
+    .tech-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .tech-card i { font-size: 1.5rem; margin-bottom: 10px; }
+    .tech-card h5 { font-size: 0.875rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .tech-card p { font-size: 0.78rem; color: var(--text-muted); margin: 0; line-height: 1.5; }
+
+    .cta-section {
+        text-align: center;
+        padding: 10px 0 6px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+
+        <!-- Header -->
+        <div class="about-header">
+            <p class="section-label mb-2"><i class="fas fa-info-circle me-1"></i>Tentang Aplikasi</p>
+            <h1>DiabetesAI — Sistem Pakar Diabetes</h1>
+            <p>Alat bantu diagnosis awal berbasis kecerdasan buatan untuk deteksi diabetes dan komplikasinya.</p>
+        </div>
+
+        <!-- Tujuan & Metode -->
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-icon navy"><i class="fas fa-bullseye"></i></div>
+                <h4>Tujuan</h4>
+                <p>Membantu mendiagnosis berbagai jenis diabetes dan komplikasinya menggunakan metode Certainty Factor, memberikan hasil awal yang cepat dan informatif.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon blue"><i class="fas fa-brain"></i></div>
+                <h4>Metode</h4>
+                <p>Certainty Factor (CF) menggabungkan pengetahuan pakar medis dengan tingkat keyakinan pengguna untuk menghasilkan diagnosis yang terbobot.</p>
+            </div>
+        </div>
+
+        <!-- Disease list -->
+        <div class="section-card">
+            <div class="section-title">
+                <i class="fas fa-list" style="color:var(--success);"></i>
+                Jenis Penyakit yang Dapat Dideteksi
+            </div>
+            <div class="disease-grid">
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Diabetes Melitus (DM)</strong></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Diabetes Melitus Tipe 1</strong></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Diabetes Melitus Tipe 2</strong></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Hipoglikemia</strong><small>Gula darah rendah</small></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Hiperglikemia</strong><small>Gula darah tinggi</small></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Ketoasidosis Diabetik</strong><small>Komplikasi akut</small></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Retinopati Diabetik</strong><small>Gangguan mata</small></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Nefropati Diabetik</strong><small>Gangguan ginjal</small></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Neuropati Diabetik</strong><small>Gangguan saraf</small></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Penyakit Jantung Koroner</strong><small>Komplikasi jantung</small></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Penyakit Pembuluh Darah Tepi</strong></div></div>
+                <div class="disease-item"><i class="fas fa-check-circle"></i><div><strong>Penyakit Pembuluh Darah Otak</strong></div></div>
+            </div>
+        </div>
+
+        <!-- Cara penggunaan -->
+        <div class="section-card">
+            <div class="section-title">
+                <i class="fas fa-route" style="color:var(--accent);"></i>
+                Cara Penggunaan
+            </div>
+
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-body">
+                    <h5>Akses Menu Diagnosis</h5>
+                    <p>Klik tombol <strong>Mulai Diagnosis</strong> di beranda atau menu Diagnosis di navigasi atas.</p>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-body">
+                    <h5>Jawab Pertanyaan</h5>
+                    <p>Untuk faktor risiko, pilih Ya/Tidak. Untuk gejala, geser slider sesuai tingkat keparahan:</p>
+                    <ul class="cf-list">
+                        <li><strong>0.2</strong> Sangat ringan</li>
+                        <li><strong>0.4</strong> Ringan</li>
+                        <li><strong>0.6</strong> Sedang</li>
+                        <li><strong>0.8</strong> Sering/berat</li>
+                        <li><strong>1.0</strong> Sangat berat</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-body">
+                    <h5>Lihat Hasil Diagnosis</h5>
+                    <p>Sistem menampilkan diagnosis utama dengan tingkat keyakinan beserta kemungkinan diagnosis lainnya.</p>
+                </div>
+            </div>
+
+            <div class="step-item" style="margin-bottom:0;">
+                <div class="step-num">4</div>
+                <div class="step-body">
+                    <h5>Konsultasi Dokter</h5>
+                    <p>Gunakan hasil sebagai referensi awal saat berkonsultasi dengan dokter atau tenaga medis profesional.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technology -->
+        <div class="section-card">
+            <div class="section-title">
+                <i class="fas fa-code" style="color:var(--text-muted);"></i>
+                Teknologi
+            </div>
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <i class="fas fa-code" style="color:var(--accent);"></i>
+                    <h5>Stack</h5>
+                    <p>Flask & Python<br>Bootstrap 5</p>
+                </div>
+                <div class="tech-card">
+                    <i class="fas fa-brain" style="color:var(--success);"></i>
+                    <h5>Metode AI</h5>
+                    <p>Certainty Factor (CF)<br>Rule-Based Expert System</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="cta-section">
+            <a href="/diagnosis/start" class="btn btn-primary btn-lg me-2">
+                <i class="fas fa-stethoscope me-2"></i>Mulai Diagnosis
+            </a>
+            <a href="/" class="btn btn-outline-secondary btn-lg">
+                <i class="fas fa-home me-2"></i>Beranda
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

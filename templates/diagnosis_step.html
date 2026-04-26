@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+
+{% block title %}{{ step.title }} — DiabetesAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Progress bar */
+    .step-progress {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px 24px;
+        margin-bottom: 24px;
+    }
+
+    .step-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .step-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .step-count {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--navy);
+    }
+
+    .progress {
+        height: 6px;
+        border-radius: 6px;
+        background: #e2e8f0;
+        overflow: visible;
+    }
+
+    .progress-bar {
+        background: linear-gradient(90deg, var(--accent), #06b6d4);
+        border-radius: 6px;
+        position: relative;
+        transition: width 0.6s ease;
+    }
+
+    .progress-bar::after {
+        content: '';
+        position: absolute;
+        right: -4px; top: -4px;
+        width: 14px; height: 14px;
+        background: var(--accent);
+        border-radius: 50%;
+        border: 2px solid white;
+        box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    /* Step header */
+    .step-header {
+        margin-bottom: 24px;
+    }
+
+    .step-header h2 {
+        font-family: 'DM Serif Display', serif;
+        font-size: 1.6rem;
+        color: var(--navy);
+        margin-bottom: 6px;
+        letter-spacing: -0.3px;
+    }
+
+    .step-header p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    /* Question card */
+    .q-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        margin-bottom: 12px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .q-card.answered {
+        border-color: #bfdbfe;
+        background: #f8faff;
+    }
+
+    .q-text {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--text);
+        margin-bottom: 16px;
+        line-height: 1.5;
+    }
+
+    .q-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px; height: 22px;
+        background: var(--accent-light);
+        color: var(--accent);
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        margin-right: 8px;
+        flex-shrink: 0;
+    }
+
+    /* Answer buttons */
+    .answer-row {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-ans {
+        flex: 1;
+        padding: 12px 16px;
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        color: var(--text-muted);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-ans:hover {
+        border-color: var(--navy);
+        color: var(--navy);
+        background: white;
+    }
+
+    .btn-ans.active-ya {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: white;
+    }
+
+    .btn-ans.active-tidak {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #475569;
+    }
+
+    /* Slider */
+    .slider-wrap {
+        display: none;
+        margin-top: 16px;
+        padding: 16px 20px;
+        background: #f8fafc;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .slider-wrap.show { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slider-label-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
+
+    input[type=range] {
+        width: 100%;
+        -webkit-appearance: none;
+        height: 4px;
+        background: #e2e8f0;
+        border-radius: 4px;
+        outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 20px; height: 20px;
+        background: var(--navy);
+        border-radius: 50%;
+        cursor: pointer;
+        border: 2px solid white;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+
+    .slider-value-badge {
+        display: inline-block;
+        margin-top: 10px;
+        padding: 4px 12px;
+        background: var(--navy);
+        color: white;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    /* Nav buttons */
+    .nav-btns {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+
+        <!-- Progress -->
+        <div class="step-progress">
+            <div class="step-meta">
+                <span class="step-label">Langkah {{ step_number }} dari {{ total_steps }}</span>
+                <span class="step-count">{{ progress }}% selesai</span>
+            </div>
+            <div class="progress">
+                <div class="progress-bar" role="progressbar" style="width: {{ progress }}%"></div>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="step-header">
+            <p class="section-label mb-2"><i class="fas fa-clipboard-list me-1"></i>{{ step.title }}</p>
+            <h2>{{ step.description }}</h2>
+        </div>
+
+        <!-- Form -->
+        <form id="diagnosisForm">
+            {% for gid in step.gejala %}
+            <div class="q-card" data-question="{{ gid }}" id="card_{{ gid }}">
+                <div class="d-flex align-items-start">
+                    <span class="q-num">{{ loop.index }}</span>
+                    <div class="q-text">
+                        {% if gid == 'F00' %}
+                            Jenis kelamin Anda?
+                        {% elif gid.startswith('F') %}
+                            Apakah {{ gejala_list[gid]|lower }}?
+                        {% else %}
+                            Apakah Anda {{ gejala_list[gid]|lower }}?
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if gid == 'F00' %}
+                <div class="answer-row">
+                    <button type="button" class="btn-ans" data-value="laki-laki" data-gid="{{ gid }}">
+                        <i class="fas fa-mars"></i> Laki-laki
+                    </button>
+                    <button type="button" class="btn-ans" data-value="perempuan" data-gid="{{ gid }}">
+                        <i class="fas fa-venus"></i> Perempuan
+                    </button>
+                </div>
+                {% else %}
+                <div class="answer-row">
+                    <button type="button" class="btn-ans" data-value="tidak" data-gid="{{ gid }}">
+                        <i class="fas fa-times"></i> Tidak
+                    </button>
+                    <button type="button" class="btn-ans" data-value="ya" data-gid="{{ gid }}">
+                        <i class="fas fa-check"></i> Ya
+                    </button>
+                </div>
+                {% endif %}
+
+                {% if not gid.startswith('F') %}
+                <div class="slider-wrap" id="slider_{{ gid }}">
+                    <p style="font-size:0.8rem; font-weight:600; color:var(--text-muted); margin-bottom:8px;">Seberapa sering / parah?</p>
+                    <div class="slider-label-row">
+                        <span>Sangat ringan</span>
+                        <span>Sangat berat</span>
+                    </div>
+                    <input type="range" name="{{ gid }}" min="0.2" max="1" step="0.2" value="0.6" data-gid="{{ gid }}">
+                    <div>
+                        <span class="slider-value-badge" id="value_{{ gid }}">Sedang</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <!-- Buttons -->
+            <div class="nav-btns">
+                {% if step_number > 1 %}
+                <button type="button" class="btn btn-outline-secondary" onclick="window.history.back()">
+                    <i class="fas fa-arrow-left me-2"></i>Kembali
+                </button>
+                {% endif %}
+                <button type="submit" class="btn btn-primary px-5">
+                    {% if step.next == 'hasil' %}
+                        <i class="fas fa-chart-bar me-2"></i>Lihat Hasil
+                    {% else %}
+                        Lanjutkan <i class="fas fa-arrow-right ms-2"></i>
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const answers = {};
+    let userGender = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const cardF02 = document.getElementById('card_F02');
+        if (cardF02) cardF02.style.display = 'none';
+        const cardF05 = document.getElementById('card_F05');
+        if (cardF05) cardF05.style.display = 'none';
+    });
+
+    document.querySelectorAll('.btn-ans').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const gid = this.dataset.gid;
+            const value = this.dataset.value;
+            const card = this.closest('.q-card');
+            const btns = card.querySelectorAll('.btn-ans');
+            const sliderWrap = card.querySelector('.slider-wrap');
+
+            btns.forEach(b => b.classList.remove('active-ya', 'active-tidak'));
+            this.classList.add(value === 'ya' || value === 'laki-laki' || value === 'perempuan' ? 'active-ya' : 'active-tidak');
+            card.classList.add('answered');
+
+            if (gid === 'F00') {
+                userGender = value;
+                answers[gid] = value;
+                const cardF05 = document.getElementById('card_F05');
+                if (cardF05) {
+                    cardF05.style.display = value === 'perempuan' ? 'block' : 'none';
+                    if (value !== 'perempuan') {
+                        delete answers['F05'];
+                        cardF05.querySelectorAll('.btn-ans').forEach(b => b.classList.remove('active-ya','active-tidak'));
+                        cardF05.classList.remove('answered');
+                    }
+                }
+                return;
+            }
+
+            if (gid === 'F01') {
+                const cardF02 = document.getElementById('card_F02');
+                if (cardF02) {
+                    cardF02.style.display = value === 'ya' ? 'block' : 'none';
+                    if (value !== 'ya') {
+                        delete answers['F02'];
+                        cardF02.querySelectorAll('.btn-ans').forEach(b => b.classList.remove('active-ya','active-tidak'));
+                        cardF02.classList.remove('answered');
+                    }
+                }
+            }
+
+            if (value === 'ya') {
+                if (gid.startsWith('F')) {
+                    answers[gid] = '1.0';
+                } else {
+                    if (sliderWrap) {
+                        sliderWrap.classList.add('show');
+                        answers[gid] = sliderWrap.querySelector('input[type=range]').value;
+                    }
+                }
+            } else {
+                answers[gid] = '0';
+                if (sliderWrap) sliderWrap.classList.remove('show');
+            }
+        });
+    });
+
+    document.querySelectorAll('input[type=range]').forEach(slider => {
+        slider.addEventListener('input', function() {
+            const gid = this.dataset.gid;
+            const v = parseFloat(this.value);
+            const labels = ['', 'Sangat ringan', 'Ringan', 'Sedang', 'Sering / berat', 'Sangat berat'];
+            document.getElementById('value_' + gid).textContent = labels[Math.round(v / 0.2)] || 'Sedang';
+            answers[gid] = v.toString();
+        });
+    });
+
+    document.getElementById('diagnosisForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const visibleCards = document.querySelectorAll('.q-card');
+        const required = [];
+        visibleCards.forEach(card => {
+            if (card.style.display !== 'none') required.push(card.getAttribute('data-question'));
+        });
+        const answered = Object.keys(answers).filter(k => required.includes(k));
+        if (answered.length < required.length) {
+            alert('⚠️ Mohon jawab semua pertanyaan sebelum melanjutkan!');
+            return;
+        }
+        try {
+            const res = await fetch(window.location.href, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symptoms: answers })
+            });
+            const data = await res.json();
+            if (data.next) window.location.href = data.next;
+        } catch (err) {
+            alert('❌ Terjadi kesalahan: ' + err.message);
+        }
+    });
+</script>
+{% endblock %}
